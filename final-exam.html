@@ -170,7 +170,7 @@ details.formula summary{cursor:pointer;color:var(--ink);font-weight:500}
 <main>
   <p class="crumb"><a href="index.html">&larr; All exam types</a></p>
   <h1>Final Exam Total Export</h1>
-  <p class="lede">Load one Canvas gradebook export with the final exam written scores already entered, and one WeBWorK totals file with the final exam practice problem set. The tool fills the practice problems column on a 10 point scale, the Final Exam Total column (Written + Practice Problems + Extra Credit), and the Test Replacement column with the Final Exam Written score alone. Files are read in your browser and never uploaded anywhere.</p>
+  <p class="lede">Load one Canvas gradebook export with the final exam written scores already entered, and one WeBWorK totals file with the final exam practice problem set. The tool fills the practice problems column on a 10 point scale, the Final Exam Total column (Written + Practice Problems + Extra Credit), and the Test Replacement column (Written + Practice Problems, without extra credit). Files are read in your browser and never uploaded anywhere.</p>
 
   <section class="step">
     <div class="stephead">
@@ -253,8 +253,8 @@ details.formula summary{cursor:pointer;color:var(--ink);font-weight:500}
       <summary>How the scores are calculated</summary>
       <p><strong>Practice Problems:</strong> the student's WeBWorK total for the set is divided by the set's total value and multiplied by the scale (10 by default), rounded to two decimals. For example, 18 out of 20 in WeBWorK gives 9.</p>
       <p><strong>Final Exam Total:</strong> the written score from Canvas, plus the practice problem points, plus every extra credit column you check. Blank or EX extra credit counts as 0. For example, 85 written + 10 practice problems + 7 evaluation and participation gives 102.</p>
-      <p><strong>Test Replacement:</strong> the Final Exam Written score exactly as it appears in Canvas, with nothing added. For example, 85 written gives 85.</p>
-      <p>Both are left untouched when the written score is blank or EX in Canvas, so a missing final never turns into a low score. The Final Exam Total is also left untouched when the student has no practice problem score (no WeBWorK record, no total in the file, or a 0 held back because the 0 option is off); Test Replacement does not depend on WeBWorK and is still filled.</p>
+      <p><strong>Test Replacement:</strong> the Final Exam Written score plus the practice problem points, with no extra credit. For example, 85 written + 10 practice problems gives 95.</p>
+      <p>Both are left untouched when the written score is blank or EX in Canvas, so a missing final never turns into a low score. Both are also left untouched when the student has no practice problem score (no WeBWorK record, no total in the file, or a 0 held back because the 0 option is off).</p>
       <p>Students are matched by the SIS Login ID in Canvas and the login ID in WeBWorK. A student with no matching login is matched by full name only when exactly one WeBWorK student has that name. Any Practice Problems, Final Exam Total or Test Replacement cell already marked EX in Canvas stays EX.</p>
     </details>
   </section>
@@ -491,12 +491,13 @@ function computeExam(set,cols,canvas,link,opts){
         r.totCell.formula=fmt(writtenNum)+' written + '+fmt(pp)+' practice'+(ecParts.length?' + '+ecParts.join(' + ')+' extra':'');
       }
     }
-    /* Test Replacement cell: the written score alone */
+    /* Test Replacement cell: written score plus practice problems, no extra credit */
     if(cols.repl&&cols.written){
       if(/^ex$/i.test(writtenTxt)) r.replCell={state:'excused',status:'Written excused',existing:cell(s,cols.repl),reason:'The written final is excused (EX) in Canvas, so Test Replacement is left untouched.',action:'Enter Test Replacement by hand if needed.'};
       else if(writtenNum==null) r.replCell={state:'nowritten',status:'No written score',existing:cell(s,cols.repl),reason:'The written final score is blank in Canvas, so Test Replacement is left untouched.',action:'Enter the written score in Canvas, export again, and rerun the tool.'};
       else if(!isFinite(writtenNum)) r.replCell={state:'nowritten',status:'Written not a number',existing:cell(s,cols.repl),reason:'The written final cell holds "'+writtenTxt+'", which is not a number.',action:'Fix the written score in Canvas, export again, and rerun the tool.'};
-      else{ r.replCell=place(cols.repl,Math.round(writtenNum*100)/100,'Test Replacement'); r.replCell.formula=fmt(writtenNum)+' written'; }
+      else if(pp==null) r.replCell=Object.assign({existing:cell(s,cols.repl)},ppWhy,{reason:ppWhy.reason+' Test Replacement is left untouched.'});
+      else{ r.replCell=place(cols.repl,Math.round((writtenNum+pp)*100)/100,'Test Replacement'); r.replCell.formula=fmt(writtenNum)+' written + '+fmt(pp)+' practice'; }
     }
     [r.ppCell,r.totCell,r.replCell].forEach((c,i)=>{ if(!c) return;
       if(c.state==='ok') n[['ppFilled','totFilled','replFilled'][i]]++;
@@ -708,7 +709,7 @@ function render(){
     <div class="role"><div class="rl"><strong>Extra credit</strong><span>Each checked column is added into the Final Exam Total</span><span class="tag in">read</span></div><div>${ecBox(ch.ec,set)}</div></div>
     <div class="role"><div class="rl"><strong>Practice Problems column</strong><span>Out of ${fmt(ch.scale)}</span><span class="tag out">filled</span></div><div>${colSelect('pp',ch.pp,set)}</div></div>
     <div class="role"><div class="rl"><strong>Final Exam Total column</strong><span>Written + Practice + Extra credit</span><span class="tag out">filled</span></div><div>${colSelect('total',ch.total,set)}</div></div>
-    <div class="role"><div class="rl"><strong>Test Replacement column</strong><span>Final Exam Written score only</span><span class="tag out">filled</span></div><div>${colSelect('repl',ch.repl,set)}</div></div>
+    <div class="role"><div class="rl"><strong>Test Replacement column</strong><span>Written + Practice, no extra credit</span><span class="tag out">filled</span></div><div>${colSelect('repl',ch.repl,set)}</div></div>
   </div>`;
 
   $('setPick').addEventListener('change',e=>{state.setName=e.target.value; save('finalexam.lastSet',state.setName); state.choice=null; render();});
@@ -729,7 +730,7 @@ function render(){
   outs.forEach(o=>{ if(reads.some(r=>r.index===o.index)){issues.push(`${esc(tidy(o.header))} is chosen both as a column to read and a column to fill. Choose a different column.`);block=true;} });
   if(!ch.written&&(ch.total||ch.repl)) issues.push('Choose the Final Exam Written column so the Final Exam Total and Test Replacement can be filled. Until then only the Practice Problems column is filled.');
   if(!outs.length){issues.push('Choose at least one column to fill: Practice Problems, Final Exam Total or Test Replacement.');}
-  if(ch.repl&&ch.written){const a=parseFloat(ch.repl.points), b=parseFloat(ch.written.points); if(a>0&&b>0&&Math.abs(a-b)>1e-9) issues.push(`Test Replacement is worth ${esc(ch.repl.points)} points in Canvas and the written final is worth ${esc(ch.written.points)}. The raw written score is entered as is, so check that this is intended.`);}
+  if(ch.repl&&ch.written){const a=parseFloat(ch.repl.points), b=parseFloat(ch.written.points); if(a>0&&b>0&&Math.abs(a-(b+ch.scale))>1e-9) issues.push(`Test Replacement is worth ${esc(ch.repl.points)} points in Canvas, while the written final plus practice problems is worth ${fmt(b+ch.scale)}. The score is entered as is, so check that this is intended.`);}
   if(ch.repl&&!/replace/.test(ch.repl.low)) issues.push(`The chosen Test Replacement column (${esc(tidy(ch.repl.header))}) does not have Replacement in its name. Check that it is the right one.`);
   if(ch.pp){const p=parseFloat(ch.pp.points); if(p>0&&Math.abs(p-ch.scale)>1e-9) issues.push(`The Practice Problems column is worth ${esc(ch.pp.points)} points in Canvas, but scores are scaled to ${fmt(ch.scale)}. Change the scale or the column if that is not intended.`);}
   if(ch.total&&/written|practice|extra|bonus|attendance|participation|replace/.test(ch.total.low)) issues.push(`The chosen Final Exam Total column (${esc(tidy(ch.total.header))}) does not look like a total column. Check that it is the right one.`);

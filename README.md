@@ -10,7 +10,7 @@ The landing page (`index.html`) links to two pages:
 * **Final Exam** (`final-exam.html`) fills:
   1. **Practice Problems**, on a 10 point scale.
   2. **Final Exam Total** = Final Exam Written + Practice Problems + Evaluations (85 + 10 + 7 = 102).
-  3. **Test Replacement** = the Final Exam Written score alone (85).
+  3. **Test Replacement** = Final Exam Written + Practice Problems, without extra credit (85 + 10 = 95).
 
 ## Privacy
 
@@ -25,9 +25,9 @@ All files are read and processed entirely in the browser. No gradebook or WeBWor
 
 * **Practice Problems:** WeBWorK set total ÷ set value × 10, rounded to two decimals. The scale can be changed.
 * **Totals:** written score + practice problem points + every checked extra credit column. Blank or EX extra credit counts as 0. On the final exam page, a column named Evaluations is checked automatically; any other column can be chosen instead.
-* **Test Replacement:** the written final score exactly as entered, with nothing added. A warning appears when its points possible differ from the written final's.
+* **Test Replacement:** written final score + practice problem points, with no extra credit. A warning appears when its points possible differ from the written final plus practice problems.
 
-Totals and Test Replacement are left untouched when the written score is blank or EX. Totals are also left untouched when the student has no practice problem score. Any filled column cell already marked EX stays EX. A report lists every cell not entered and why.
+Totals and Test Replacement are left untouched when the written score is blank or EX, or when the student has no practice problem score. Any filled column cell already marked EX stays EX. A report lists every cell not entered and why.
 
 ## Canvas setup
 
