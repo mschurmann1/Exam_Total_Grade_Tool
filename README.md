@@ -2,11 +2,14 @@
 
 Browser tools that combine a Canvas gradebook export (with written exam scores entered by hand) and a WeBWorK totals file (with the exam's practice problem set), then fill Canvas columns ready to import.
 
-The landing page (`index.html`) links to two pages:
+The landing page (`index.html`) is organized by course. MAT 1093 uses Unit Exam with Corrections, MAT 1213 and MAT 1223 use Unit Exam, and all three use Final Exam. The three pages are:
 
 * **Unit Exam** (`unit-exam.html`) fills:
   1. **Practice Problems**, on a 10 point scale (20 out of 20 in WeBWorK becomes 10).
   2. **Etotal** = Written + Practice Problems + Extra Credit (90 + 10 + 3 = 103).
+* **Unit Exam with Corrections** (`unit-exam-corrections.html`), for courses with exam corrections such as MAT 1093, fills:
+  1. **Practice Problems**, on a 10 point scale.
+  2. **Exam Total** = Written + Corrections, stopping at 100, then + Practice Problems, up to 110 (95 + 10 corrections = 100, then + 10 = 110).
 * **Final Exam** (`final-exam.html`) fills:
   1. **Practice Problems**, on a 10 point scale.
   2. **Final Exam Total** = Final Exam Written + Practice Problems + Evaluations (85 + 10 + 7 = 102).
@@ -25,13 +28,14 @@ All files are read and processed entirely in the browser. No gradebook or WeBWor
 
 * **Practice Problems:** WeBWorK set total ÷ set value × 10, rounded to two decimals. The scale can be changed.
 * **Totals:** written score + practice problem points + every checked extra credit column. Blank or EX extra credit counts as 0. On the final exam page, a column named Evaluations is checked automatically; any other column can be chosen instead.
+* **Corrections:** up to 10 points are added to the written score, stopping at 100. Blank or EX corrections count as 0. Both limits can be changed on the page. The Corrections column in Canvas is read but never changed.
 * **Test Replacement:** written final score + practice problem points, with no extra credit. A warning appears when its points possible differ from the written final plus practice problems.
 
 Totals and Test Replacement are left untouched when the written score is blank or EX, or when the student has no practice problem score. Any filled column cell already marked EX stays EX. A report lists every cell not entered and why.
 
 ## Canvas setup
 
-Put the Written, Practice Problems and extra credit columns in an assignment group worth 0%, so nothing is counted twice.
+Put the Written, Corrections, Practice Problems and extra credit columns in an assignment group worth 0%, so nothing is counted twice.
 
 ## Updating the tool
 

@@ -18,19 +18,19 @@
 }
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:980px;margin:0 auto;padding:48px 20px 64px}
+main{max-width:1080px;margin:0 auto;padding:48px 20px 64px}
 h1{font-size:1.9rem;line-height:1.2;margin:0 0 8px;color:var(--navy);font-weight:700;letter-spacing:-0.01em}
 .lede{margin:0 0 30px;color:var(--muted);max-width:62ch}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
-.choice{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:10px;padding:22px 22px 20px;color:inherit;text-decoration:none;transition:border-color .15s}
-.choice:hover{border-color:var(--orange)}
-.choice:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
-.choice h2{margin:0 0 6px;font-size:1.2rem;color:var(--navy)}
-.choice p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
-.choice h3{margin:0 0 6px;font-size:.85rem;font-weight:600}
-.choice ul{margin:0 0 18px;padding-left:18px;font-size:.9rem}
-.choice li{margin:3px 0}
-.choice .go{margin-top:auto;align-self:flex-start;font-weight:600;padding:10px 18px;border-radius:8px;background:var(--orange);color:#fff}
+.choice{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:10px;padding:22px 22px 20px}
+.choice h2{margin:0;font-size:1.25rem;color:var(--navy)}
+.choice .num{margin:0 0 16px;color:var(--muted);font-size:.92rem}
+.choice h3{margin:0 0 4px;font-size:.95rem;font-weight:600}
+.choice .calc{margin:0 0 16px;font-size:.9rem}
+.choice .links{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px}
+.choice .go{font-weight:600;padding:10px 16px;border-radius:8px;background:var(--navy);color:var(--surface);text-decoration:none}
+.choice .go:hover{text-decoration:underline}
+.choice .go:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 .privacy{margin:0 0 26px;padding:16px 20px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:10px}
 .privacy h2{margin:0 0 6px;font-size:1.05rem;color:var(--navy)}
 .privacy p{margin:0;font-size:.92rem}
@@ -41,33 +41,48 @@ h1{font-size:1.9rem;line-height:1.2;margin:0 0 8px;color:var(--navy);font-weight
 <body>
 <main>
   <h1>Exam grades to Canvas</h1>
-  <p class="lede">Combine written exam scores from Canvas with WeBWorK practice problems and extra credit, then import the totals back into Canvas. Choose the exam type.</p>
+  <p class="lede">Combine written exam scores from Canvas with WeBWorK practice problems and any corrections or extra credit, then import the totals back into Canvas. Find your course, then choose the exam.</p>
   <section class="privacy">
     <h2><span aria-hidden="true">🔒</span> Student data stays on your computer</h2>
     <p>These tools run entirely in your web browser. Your Canvas and WeBWorK files are never uploaded, and no student data is sent to or stored on a server, including GitHub. Downloaded files are student records, so keep them on university devices and delete them when no longer needed.</p>
   </section>
   <div class="choices">
-    <a class="choice" href="unit-exam.html">
-      <h2>Unit Exam</h2>
-      <p>For Exams 1, 2 and so on.</p>
-      <h3>Columns filled</h3>
-      <ul>
-        <li>Practice Problems, out of 10</li>
-        <li>Etotal = Written + Practice Problems + Extra Credit</li>
-      </ul>
-      <span class="go">Open Unit Exam</span>
-    </a>
-    <a class="choice" href="final-exam.html">
-      <h2>Final Exam</h2>
-      <p>For the final exam, including the test replacement score.</p>
-      <h3>Columns filled</h3>
-      <ul>
-        <li>Practice Problems, out of 10</li>
-        <li>Final Exam Total = Written + Practice Problems + Evaluations</li>
-        <li>Test Replacement = Written + Practice Problems</li>
-      </ul>
-      <span class="go">Open Final Exam</span>
-    </a>
+    <section class="choice">
+      <h2>Precalculus</h2>
+      <p class="num">MAT 1093</p>
+      <h3>Exams 1, 2 and 3</h3>
+      <p class="calc">Total = Written + Corrections (up to 100), then + Practice Problems (up to 110)</p>
+      <h3>Final Exam</h3>
+      <p class="calc">Total = Written + Practice Problems. No corrections on the final.</p>
+      <div class="links">
+        <a class="go" href="unit-exam-corrections.html" aria-label="Precalculus, Exams 1, 2 and 3">Exams 1, 2 and 3</a>
+        <a class="go" href="final-exam.html" aria-label="Precalculus, Final Exam">Final Exam</a>
+      </div>
+    </section>
+    <section class="choice">
+      <h2>Calculus I</h2>
+      <p class="num">MAT 1213</p>
+      <h3>Exams 1, 2 and 3</h3>
+      <p class="calc">Total = Written + Practice Problems + any extra credit</p>
+      <h3>Final Exam</h3>
+      <p class="calc">Total = Written + Practice Problems + Evaluations. Also fills Test Replacement.</p>
+      <div class="links">
+        <a class="go" href="unit-exam.html" aria-label="Calculus I, Exams 1, 2 and 3">Exams 1, 2 and 3</a>
+        <a class="go" href="final-exam.html" aria-label="Calculus I, Final Exam">Final Exam</a>
+      </div>
+    </section>
+    <section class="choice">
+      <h2>Calculus II</h2>
+      <p class="num">MAT 1223</p>
+      <h3>Exams 1, 2 and 3</h3>
+      <p class="calc">Total = Written + Practice Problems + any extra credit</p>
+      <h3>Final Exam</h3>
+      <p class="calc">Total = Written + Practice Problems + Evaluations. Also fills Test Replacement.</p>
+      <div class="links">
+        <a class="go" href="unit-exam.html" aria-label="Calculus II, Exams 1, 2 and 3">Exams 1, 2 and 3</a>
+        <a class="go" href="final-exam.html" aria-label="Calculus II, Final Exam">Final Exam</a>
+      </div>
+    </section>
   </div>
 </main>
 </body>
