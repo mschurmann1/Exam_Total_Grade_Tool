@@ -2,7 +2,7 @@
 
 Browser tools that combine a Canvas gradebook export (with written exam scores entered by hand) and a WeBWorK totals file (with the exam's practice problem set), then fill Canvas columns ready to import.
 
-The landing page (`index.html`) is organized by course. MAT 1093 uses Unit Exam with Corrections, MAT 1213 and MAT 1223 use Unit Exam, and all three use Final Exam. The three pages are:
+The landing page (`index.html`) is organized by course. MAT 1093 uses Unit Exam with Corrections, MAT 1213 and MAT 1223 use Unit Exam, and all three use Final Exam. MAT 1053 uses Module Exam for every exam. The pages are:
 
 * **Unit Exam** (`unit-exam.html`) fills:
   1. **Practice Problems**, on a 10 point scale (20 out of 20 in WeBWorK becomes 10).
@@ -14,6 +14,11 @@ The landing page (`index.html`) is organized by course. MAT 1093 uses Unit Exam 
   1. **Practice Problems**, on a 10 point scale.
   2. **Final Exam Total** = Final Exam Written + Practice Problems + Evaluations (85 + 10 + 7 = 102).
   3. **Test Replacement** = Final Exam Written + Practice Problems, without extra credit (85 + 10 = 95).
+
+* **Module Exam** (`module-exam.html`), for MAT 1053, needs only the Canvas export and fills:
+  1. **Exam 1, 2 and 3 Total** = module question points earned ÷ points possible × 100, then + review written work extra credit, up to 5 (24 of 30 = 80, then + 4.5 = 84.5).
+  2. **Final Exam Total** = the five final exam questions, calculated the same way (40 of 50 = 80), + review written work extra credit.
+  3. **Replacement:** the lowest midterm total becomes the final exam score, without its extra credit, when that is higher. A checkbox includes the extra credit. Do not add a drop lowest rule in Canvas.
 
 ## Privacy
 
