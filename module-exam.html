@@ -169,8 +169,9 @@ details.formula summary{cursor:pointer;color:var(--ink);font-weight:500}
 <body>
 <main>
   <p class="crumb"><a href="index.html">&larr; All exam types</a></p>
-  <h1>Module Exam Totals</h1>
-  <p class="lede">For MAT 1053, where each midterm is graded as three module questions and the final as five. Load one Canvas gradebook export with the raw scores entered, and one WeBWorK totals file with the exam review sets. The tool scales each review to extra credit points, fills the Exam Totals and the Final Exam Total, and lets the final replace the lowest midterm when that helps the student.</p>
+  <h1 id="title">MAT 1053 Exams 1, 2 and 3</h1>
+  <p class="lede" id="lede">Each midterm is graded as three module questions. Load one Canvas gradebook export with the raw scores entered, and one WeBWorK totals file with the exam review sets. The tool scales each review to extra credit points and fills the Exam Totals.</p>
+  <p class="lede" style="margin-top:-16px"><a id="other" href="module-exam.html?exam=final" style="color:var(--orange);font-weight:600">Go to the MAT 1053 Final Exam</a></p>
 
   <section class="step">
     <div class="stephead"><h2>Add your files</h2><div class="resets"><button class="reset" type="button" id="btnNext">Next section (keep WeBWorK file)</button><button class="reset" type="button" id="btnReset">Clear everything</button></div></div>
@@ -178,8 +179,8 @@ details.formula summary{cursor:pointer;color:var(--ink);font-weight:500}
       <details><summary>Columns the tool looks for</summary><div class="body"><ol>
         <li><span class="ui">Module 2 Exam 1 Question</span> and the other module questions (10 points each)</li>
         <li><span class="ui">Exam 1 Review Scaled Score</span>, one for each exam (5 points each). The tool fills these from WeBWorK.</li>
-        <li><span class="ui">Final Exam Modules 1 to 3 Question</span> and the other four final exam questions (10 points each)</li>
-        <li><span class="ui">Exam 1 Total</span>, <span class="ui">Exam 2 Total</span>, <span class="ui">Exam 3 Total</span> and <span class="ui">Final Exam Total</span> (100 points each). The tool fills these.</li>
+        <li class="finalonly"><span class="ui">Final Exam Modules 1 to 3 Question</span> and the other four final exam questions (10 points each)</li>
+        <li><span class="ui">Exam 1 Total</span>, <span class="ui">Exam 2 Total</span> and <span class="ui">Exam 3 Total</span><span class="finalonly">, and <span class="ui">Final Exam Total</span></span> (100 points each). The tool fills these.</li>
       </ol><p class="note">Keep everything except the Total columns in a group worth 0%, so nothing is counted twice. Do not add a "drop lowest" rule to the Midterm Exams group. The tool handles the replacement.</p></div></details>
       <details><summary>How to get the Canvas gradebook export</summary><div class="body"><ol>
         <li>Enter the raw scores in Canvas first. Enter 0 for a student who missed an exam and should receive a 0.</li>
@@ -209,21 +210,21 @@ details.formula summary{cursor:pointer;color:var(--ink);font-weight:500}
     </fieldset>
     <div class="opts">
       <label>Most extra credit points <input type="number" id="ec" value="5" min="0" max="100" step="0.5" style="font:inherit;width:70px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)"></label>
-      <label><input type="checkbox" id="rep" checked> Let the final replace the lowest midterm when it is higher</label>
-      <label><input type="checkbox" id="repEc"> Include the final's review extra credit in the replacement score</label>
+      <label class="finalonly"><input type="checkbox" id="rep" checked> Let the final replace the lowest midterm when it is higher</label>
+      <label class="finalonly"><input type="checkbox" id="repEc"> Include the final's review extra credit in the replacement score</label>
     </div>
     <details class="formula"><summary>How the scores are calculated</summary>
       <p><strong>Exam Total:</strong> module question points earned, divided by points possible, times 100, plus extra credit. For example, 9, 7 and 8 is 24 out of 30, or 80.</p>
       <p><strong>Extra credit (Scaled Score):</strong> the WeBWorK review score as a percentage, times the most points allowed. For example, 18 out of 20 in WeBWorK gives 4.5 of 5 points. If a review set is not in the totals file, the Scaled Score already in Canvas is used.</p>
       <p>With the Review Written Work option, the points come from that Canvas score instead, and a blank score adds 0.</p>
-      <p><strong>Final Exam Total:</strong> the same way, using the five final exam questions. For example, 40 out of 50 is 80, plus its extra credit.</p>
-      <p><strong>Replacement:</strong> once a student has a final and all three midterm totals, the lowest midterm score is compared to the final, both before extra credit. If the final is higher, it replaces that midterm score, and the extra credit the student already earned on that midterm is still added. For example, a 70 with 3 points of extra credit becomes 88 + 3 = 91 when the final is 88. The final's own extra credit is left out unless you check the box above. A lower final changes nothing. Raw scores are never changed, so the tool can be run again at any time.</p>
+      <p class="finalonly"><strong>Final Exam Total:</strong> the same way, using the five final exam questions. For example, 40 out of 50 is 80, plus its extra credit.</p>
+      <p class="finalonly"><strong>Replacement:</strong> once a student has a final and all three midterm totals, the lowest midterm score is compared to the final, both before extra credit. If the final is higher, it replaces that midterm score, and the extra credit the student already earned on that midterm is still added. For example, a 70 with 3 points of extra credit becomes 88 + 3 = 91 when the final is 88. The final's own extra credit is left out unless you check the box above. A lower final changes nothing. Raw scores are never changed, so the tool can be run again at any time.</p>
       <p>A total is left untouched when any of its raw scores is blank, EX or not a number, when the total itself is EX, or when there is no extra credit score to add. A student who skipped the review has a 0 in WeBWorK, which adds 0. Set the most extra credit points to 0 if an exam has no extra credit.</p>
     </details>
   </section>
 
   <section class="step"><h2>Preview</h2><div id="preview"><p class="empty">Totals appear here once a file is added.</p></div>
-    <div class="legend" id="legend" hidden><div><span class="chip c-ok">84.50</span> Same as the score already in Canvas</div><div><span class="chip c-bk">84.50</span> New or changed score</div><div><span class="chip c-held">70 → 88</span> Lowest midterm replaced by the final</div><div><span class="chip c-blank">not entered</span> Canvas cell left as is</div></div></section>
+    <div class="legend" id="legend" hidden><div><span class="chip c-ok">84.50</span> Same as the score already in Canvas</div><div><span class="chip c-bk">84.50</span> New or changed score</div><div class="finalonly"><span class="chip c-held">70 → 88</span> Lowest midterm replaced by the final</div><div><span class="chip c-blank">not entered</span> Canvas cell left as is</div></div></section>
 
   <section class="step"><h2>Download</h2>
     <p class="hint">The import file keeps every row and column of your export. Only the Scaled Score and Total columns change. In Canvas, open Grades, click Import, and review the changes before you confirm.</p>
@@ -373,9 +374,10 @@ function guessSet(x,ww){
   const t=ww.sets.filter(z=>/review/i.test(z.name)&&(x.e==='F'?/final/i.test(z.name):!/final/i.test(z.name)&&z.nums.includes(String(x.e))));
   return t.length===1?t[0].name:'';
 }
+const parts=cols=>[...cols.exams,cols.final].filter(Boolean);
 function columnProblems(cols){
   const out=[];
-  [...cols.exams,cols.final].forEach(x=>{
+  parts(cols).forEach(x=>{
     const need=x.e==='F'?5:3, name=x.e==='F'?'the five Final Exam questions':'the three '+x.label+' module questions';
     if(x.raw.length!==need) out.push(x.label+': expected '+name+', found '+x.raw.length+' matching column(s).');
     if(x.total.length!==1) out.push(x.label+': expected one '+x.label+' Total column, found '+x.total.length+'.');
@@ -418,26 +420,26 @@ function computeAll(canvas,cols,opts){
       ec=r2(ec);
       const base=got/max*100; return {base:r2(base),ec,writeEc:opts.ec>0&&!scEx,score:r2(base+ec),now};
     };
-    const ex=cols.exams.map(one), fin=one(cols.final); let note='';
-    if(opts.replace&&fin.score!=null){
+    const ex=cols.exams.map(one), fin=cols.final?one(cols.final):null; let note='';
+    if(opts.replace&&fin&&fin.score!=null){
       if(ex.every(x=>x.score!=null)){
         const f=opts.replaceEc?fin.score:fin.base; let k=0; ex.forEach((x,i)=>{if(x.base<ex[k].base)k=i;});
         /* replace the exam score only; extra credit already earned on that midterm stays */
         if(f>ex[k].base){ex[k].from=ex[k].score;ex[k].base=f;ex[k].score=r2(f+ex[k].ec);}
       } else note='Replacement not applied: a midterm total is missing';
     }
-    const all=[...ex,fin]; all.forEach(x=>{if(x.score!=null){const n=parseFloat(x.now);x.changed=!(isFinite(n)&&Math.abs(n-x.score)<0.005);}});
+    const all=fin?[...ex,fin]:ex; all.forEach(x=>{if(x.score!=null){const n=parseFloat(x.now);x.changed=!(isFinite(n)&&Math.abs(n-x.score)<0.005);}});
     out.set(s.row,{cells:all,note});
   });
   return out;
 }
 function buildOutput(canvas,cols,res){
-  const rows=canvas.rows.map(r=>r.slice()), xs=[...cols.exams,cols.final];
+  const rows=canvas.rows.map(r=>r.slice()), xs=parts(cols);
   res.forEach((r,i)=>r.cells.forEach((c,k)=>{if(c.score==null)return;const put=(col,v)=>{while(rows[i].length<=col.index)rows[i].push('');rows[i][col.index]=fmt(v);};put(xs[k].total[0],c.score);if(c.writeEc)put(xs[k].scaled[0],c.ec);}));
   return toCSV(rows);
 }
 function buildReport(canvas,cols,res){
-  const xs=[...cols.exams,cols.final], rows=[];
+  const xs=parts(cols), rows=[];
   canvas.students.forEach(s=>{const r=res.get(s.row);
     r.cells.forEach((c,k)=>{ if(c.why) rows.push([s.name,s.login,xs[k].label+' Total','Not entered',c.why,c.now]);
       if(c.from!=null) rows.push([s.name,s.login,xs[k].label+' Total','Replaced by final',fmt(c.from)+' became '+fmt(c.score),c.now]); });
@@ -446,6 +448,13 @@ function buildReport(canvas,cols,res){
 }
 /* ===== end core logic ===== */
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FINAL=new URLSearchParams(location.search).get('exam')==='final';
+if(FINAL){
+  document.title='MAT 1053 Final Exam'; $('title').textContent='MAT 1053 Final Exam';
+  $('lede').textContent='The final is graded as five questions. Load one Canvas gradebook export with every raw score entered, and one WeBWorK totals file with the Final Exam Review set. The tool scales the review to extra credit points, fills the Final Exam Total, and lets the final replace the lowest midterm when that helps the student.';
+  $('other').textContent='Go to MAT 1053 Exams 1, 2 and 3'; $('other').href='module-exam.html';
+} else { document.title='MAT 1053 Exams 1, 2 and 3'; document.querySelectorAll('.finalonly').forEach(e=>{e.hidden=true;}); }
+let hasFinal=false;
 let canvas=null,cols=null,res=null,fname='',ww=null,sets={};
 const source=()=>document.querySelector('input[name=src]:checked').value;
 function clearCanvas(){canvas=cols=res=null;$('file').value='';$('st').textContent='';$('st').className='status';$('drop').classList.remove('done');$('cols').innerHTML='<p class="empty">Add a gradebook export to see the columns.</p>';$('preview').innerHTML='<p class="empty">Totals appear here once a file is added.</p>';$('legend').hidden=true;$('dl').disabled=$('rpt').disabled=true;}
@@ -453,21 +462,22 @@ function clearWW(){ww=null;sets={};$('fileWW').value='';$('stWW').textContent=''
 async function loadFile(f,box){ if(!f) return; const st=box==='ww'?'stWW':'st';
   try{ const rows=parseCSV(await f.text());
     if(rows.some(r=>(r[0]||'').trim().toUpperCase()==='SET NAME')){ const w=parseTotals(rows); clearWW(); ww=w; $('stWW').textContent=f.name+': '+w.sets.map(z=>z.label).join(', '); $('dropWW').classList.add('done'); }
-    else { const c=parseCanvas(rows); if(!c.students.length) throw new Error('No students were found in this file.'); clearCanvas(); canvas=c; fname=f.name; cols=findColumns(c); $('st').textContent=f.name+': '+c.students.length+' students'; $('drop').classList.add('done'); }
-    if(ww&&cols){ sets={}; [...cols.exams,cols.final].forEach(x=>{sets[x.e]=guessSet(x,ww);}); }
+    else { const c=parseCanvas(rows); if(!c.students.length) throw new Error('No students were found in this file.'); clearCanvas(); canvas=c; fname=f.name; cols=findColumns(c); hasFinal=c.students.some(s=>cols.final.raw.some(k=>((c.rows[s.row]||[])[k.index]||'').trim()!=='')); if(!FINAL) cols.final=null; $('st').textContent=f.name+': '+c.students.length+' students'; $('drop').classList.add('done'); }
+    if(ww&&cols){ sets={}; parts(cols).forEach(x=>{sets[x.e]=guessSet(x,ww);}); }
     render(); }
   catch(e){ $(st).textContent=e.message; $(st).className='status err'; } }
 function render(){ if(!canvas) return;
-  const xs=[...cols.exams,cols.final], bad=columnProblems(cols), h=c=>esc(c.header.replace(/\s*\(\d+\)$/,''));
+  const xs=parts(cols), bad=columnProblems(cols), h=c=>esc(c.header.replace(/\s*\(\d+\)$/,''));
   $('cols').innerHTML='<div class="tablewrap"><table><thead><tr><th scope="col">Exam</th><th scope="col">Raw scores</th><th scope="col">Extra credit from</th><th scope="col">Total to fill</th></tr></thead><tbody>'+xs.map(x=>`<tr><th scope="row">${x.label}</th><td>${x.raw.map(h).join('<br>')||'none found'}</td><td>${source()==='written'?(x.review.map(h).join('<br>')||'none found'):ww?`<select data-set="${x.e}" aria-label="${x.label} WeBWorK review set"><option value="">Use Scaled Score already in Canvas</option>${ww.sets.map(z=>`<option value="${esc(z.name)}"${sets[x.e]===z.name?' selected':''}>${esc(z.label)}</option>`).join('')}</select>`:'Scaled Score already in Canvas'}</td><td>${x.total.map(h).join('<br>')||'none found'}</td></tr>`).join('')+'</tbody></table></div>'+(bad.length?'<div class="issues">These exams are skipped until the columns are fixed in Canvas:<ul>'+bad.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></div>':'');
-  const ec=parseFloat($('ec').value); res=computeAll(canvas,cols,{ec:isFinite(ec)&&ec>=0?ec:0,replace:$('rep').checked,replaceEc:$('repEc').checked,source:source(),ww,sets,link:ww?linkStudents(canvas,ww):null});
+  const ec=parseFloat($('ec').value); res=computeAll(canvas,cols,{ec:isFinite(ec)&&ec>=0?ec:0,replace:FINAL&&$('rep').checked,replaceEc:$('repEc').checked,source:source(),ww,sets,link:ww?linkStudents(canvas,ww):null});
+  if(!FINAL&&hasFinal) $('cols').insertAdjacentHTML('beforeend','<div class="issues"><strong>This gradebook already has final exam scores.</strong> Use the <a href="module-exam.html?exam=final">Final Exam page</a> instead. This page does not apply the final exam replacement, so importing its file could undo replacements already in Canvas.</div>');
   $('repEc').disabled=!$('rep').checked;
   let filled=0,swapped=0;
   const td=c=>{ if(c.skip) return '<td class="c-none">no column</td>'; if(c.why) return `<td class="c-blank" title="${esc(c.why)}">not entered</td>`; filled++;
     if(c.from!=null){swapped++;return `<td class="num c c-held" style="text-align:right">${fmt(c.from)} → ${fmt(c.score)}<br><small style="font-weight:400">${fmt(c.base)} + ${fmt(c.ec)}</small></td>`;}
     return `<td class="num c ${c.changed?'c-bk':'c-ok'}">${fmt(c.score)}<br><small style="font-weight:400">${fmt(c.base)} + ${fmt(c.ec)}</small></td>`; };
   const body=canvas.students.map(s=>`<tr><td class="name">${esc(s.name)}</td>${res.get(s.row).cells.map(td).join('')}</tr>`).join('');
-  $('preview').innerHTML=`<p class="hint">${filled} totals ready, ${swapped} midterms replaced by the final. The small numbers are the exam score plus extra credit.${ww?linkStudents(canvas,ww).byName.length?' Matched by name, please confirm: '+esc(linkStudents(canvas,ww).byName.join('; '))+'.':'':''}</p><div class="tablewrap preview"><table><thead><tr><th scope="col">Student</th>${xs.map(x=>`<th scope="col">${x.label} Total</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+  $('preview').innerHTML=`<p class="hint">${filled} totals ready${FINAL?', '+swapped+' midterms replaced by the final':''}. The small numbers are the exam score plus extra credit.${ww?linkStudents(canvas,ww).byName.length?' Matched by name, please confirm: '+esc(linkStudents(canvas,ww).byName.join('; '))+'.':'':''}</p><div class="tablewrap preview"><table><thead><tr><th scope="col">Student</th>${xs.map(x=>`<th scope="col">${x.label} Total</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
   $('legend').hidden=false; $('dl').disabled=!filled; $('rpt').disabled=false; }
 function saveFile(n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
 [['file','drop','canvas'],['fileWW','dropWW','ww']].forEach(([i,d,b])=>{
@@ -479,8 +489,8 @@ document.querySelectorAll('input[name=src]').forEach(x=>x.addEventListener('chan
 $('btnNext').addEventListener('click',clearCanvas);
 ['ec','rep','repEc'].forEach(i=>$(i).addEventListener('input',render));
 $('btnReset').addEventListener('click',()=>{clearCanvas();clearWW();});
-$('dl').addEventListener('click',()=>saveFile(fname.replace(/\.csv$/i,'')+'_module_exam_filled.csv',buildOutput(canvas,cols,res)));
-$('rpt').addEventListener('click',()=>saveFile(fname.replace(/\.csv$/i,'')+'_module_exam_report.csv',buildReport(canvas,cols,res)));
+$('dl').addEventListener('click',()=>saveFile(fname.replace(/\.csv$/i,'')+(FINAL?'_final_exam_filled.csv':'_midterm_exams_filled.csv'),buildOutput(canvas,cols,res)));
+$('rpt').addEventListener('click',()=>saveFile(fname.replace(/\.csv$/i,'')+(FINAL?'_final_exam_report.csv':'_midterm_exams_report.csv'),buildReport(canvas,cols,res)));
 </script>
 </body>
 </html>

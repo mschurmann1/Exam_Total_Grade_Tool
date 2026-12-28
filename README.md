@@ -2,7 +2,7 @@
 
 Browser tools that combine a Canvas gradebook export (with written exam scores entered by hand) and a WeBWorK totals file (with the exam's practice problem set), then fill Canvas columns ready to import.
 
-The landing page (`index.html`) is organized by course. MAT 1093 uses Unit Exam with Corrections, MAT 1213 and MAT 1223 use Unit Exam, and all three use Final Exam. MAT 1053 uses Module Exam for every exam. The pages are:
+The landing page (`index.html`) is organized by course. MAT 1093 uses Unit Exam with Corrections, MAT 1213 and MAT 1223 use Unit Exam, and all three use Final Exam. MAT 1053 uses Module Exam, with one button for Exams 1, 2 and 3 and one for the Final Exam (the same file, opened with `?exam=final`). The pages are:
 
 * **Unit Exam** (`unit-exam.html`) fills:
   1. **Practice Problems**, on a 10 point scale (20 out of 20 in WeBWorK becomes 10).
@@ -19,7 +19,7 @@ The landing page (`index.html`) is organized by course. MAT 1093 uses Unit Exam 
   1. **Review Scaled Score**, extra credit on a 5 point scale from the WeBWorK review set (18 of 20 in WeBWorK becomes 4.5). A review set missing from the totals file uses the Scaled Score already in Canvas. An option uses the Review Written Work score in Canvas instead.
   2. **Exam 1, 2 and 3 Total** = module question points earned ÷ points possible × 100, then + Scaled Score (24 of 30 = 80, then + 4.5 = 84.5).
   3. **Final Exam Total** = the five final exam questions, calculated the same way (40 of 50 = 80), + Scaled Score.
-  4. **Replacement:** the lowest midterm score becomes the final exam score when the final is higher, comparing both before extra credit. Extra credit already earned on that midterm is kept (70 + 3 becomes 88 + 3 = 91). A checkbox adds the final's own extra credit. Do not add a drop lowest rule in Canvas.
+  4. **Replacement** (Final Exam button only): the lowest midterm score becomes the final exam score when the final is higher, comparing both before extra credit. Extra credit already earned on that midterm is kept (70 + 3 becomes 88 + 3 = 91). A checkbox adds the final's own extra credit. Do not add a drop lowest rule in Canvas.
 
 ## Privacy
 
