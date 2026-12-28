@@ -170,14 +170,14 @@ details.formula summary{cursor:pointer;color:var(--ink);font-weight:500}
 <main>
   <p class="crumb"><a href="index.html">&larr; All exam types</a></p>
   <h1>Module Exam Totals</h1>
-  <p class="lede">For MAT 1053, where each midterm is graded as three module questions and the final as five. Load one Canvas gradebook export with the raw scores entered. The tool fills every Exam Total and the Final Exam Total, adds the review extra credit, and lets the final replace the lowest midterm when that helps the student. No WeBWorK file is needed.</p>
+  <p class="lede">For MAT 1053, where each midterm is graded as three module questions and the final as five. Load one Canvas gradebook export with the raw scores entered, and one WeBWorK totals file with the exam review sets. The tool scales each review to extra credit points, fills the Exam Totals and the Final Exam Total, and lets the final replace the lowest midterm when that helps the student.</p>
 
   <section class="step">
-    <div class="stephead"><h2>Add your gradebook</h2><div class="resets"><button class="reset" type="button" id="btnReset">Clear and start the next section</button></div></div>
+    <div class="stephead"><h2>Add your files</h2><div class="resets"><button class="reset" type="button" id="btnNext">Next section (keep WeBWorK file)</button><button class="reset" type="button" id="btnReset">Clear everything</button></div></div>
     <div class="howto">
       <details><summary>Columns the tool looks for</summary><div class="body"><ol>
         <li><span class="ui">Module 2 Exam 1 Question</span> and the other module questions (10 points each)</li>
-        <li><span class="ui">Exam 1 Review Written Work</span> and <span class="ui">Final Exam Review Written Work</span> (100 points each)</li>
+        <li><span class="ui">Exam 1 Review Scaled Score</span>, one for each exam (5 points each). The tool fills these from WeBWorK.</li>
         <li><span class="ui">Final Exam Modules 1 to 3 Question</span> and the other four final exam questions (10 points each)</li>
         <li><span class="ui">Exam 1 Total</span>, <span class="ui">Exam 2 Total</span>, <span class="ui">Exam 3 Total</span> and <span class="ui">Final Exam Total</span> (100 points each). The tool fills these.</li>
       </ol><p class="note">Keep everything except the Total columns in a group worth 0%, so nothing is counted twice. Do not add a "drop lowest" rule to the Midterm Exams group. The tool handles the replacement.</p></div></details>
@@ -185,14 +185,28 @@ details.formula summary{cursor:pointer;color:var(--ink);font-weight:500}
         <li>Enter the raw scores in Canvas first. Enter 0 for a student who missed an exam and should receive a 0.</li>
         <li>Open <span class="ui">Grades</span>, click <span class="ui">Export</span>, then choose <span class="ui">Export Entire Gradebook</span>.</li>
       </ol></div></details>
+      <details><summary>How to get the WeBWorK totals file</summary><div class="body"><ol>
+        <li>Click on <span class="ui">Scoring Tools</span>.</li>
+        <li>Select the review set for the exam, such as <span class="ui">Exam_1_Review</span>. You can select more than one review set.</li>
+        <li>Make sure <span class="ui">Pad fields</span> is unchecked.</li>
+        <li>Click the <span class="ui">Score selected set(s) and save to:</span> button.</li>
+        <li>Download the file ending in <span class="ui">totals.csv</span>.</li>
+      </ol><p class="note">The totals file can include every section of the course. Export it after the review closes. For earlier exams, the tool uses the Scaled Score already in Canvas, so you only need the newest review set.</p></div></details>
     </div>
-    <div class="drops"><div class="drop" id="drop"><strong>Canvas gradebook export</strong><span class="sub">One .csv file. Drop it here or click to browse.</span>
-      <input type="file" accept=".csv,text/csv" id="file" aria-label="Canvas gradebook export"><div class="status" id="st" role="status"></div></div></div>
+    <p class="hint">Drop a file onto a box or click it to browse. A file placed in the wrong box is sorted automatically.</p>
+    <div class="drops">
+      <div class="drop" id="drop"><strong>Canvas gradebook export</strong><span class="sub">One .csv file, raw exam scores entered</span><input type="file" accept=".csv,text/csv" id="file" aria-label="Canvas gradebook export"><div class="status" id="st" role="status"></div></div>
+      <div class="drop" id="dropWW"><strong>WeBWorK totals file</strong><span class="sub">One .csv file with the exam review set</span><input type="file" accept=".csv,text/csv" id="fileWW" aria-label="WeBWorK totals file"><div class="status" id="stWW" role="status"></div></div>
+    </div>
   </section>
 
   <section class="step">
     <h2>Check the columns and options</h2>
     <div id="cols"><p class="empty">Add a gradebook export to see the columns.</p></div>
+    <fieldset class="mode"><legend>Extra credit comes from</legend>
+      <label><input type="radio" name="src" value="ww" checked> <span><strong>WeBWorK review score</strong> (totals file)</span></label>
+      <label><input type="radio" name="src" value="written"> <span><strong>Review Written Work score</strong> graded in Canvas</span></label>
+    </fieldset>
     <div class="opts">
       <label>Most extra credit points <input type="number" id="ec" value="5" min="0" max="100" step="0.5" style="font:inherit;width:70px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)"></label>
       <label><input type="checkbox" id="rep" checked> Let the final replace the lowest midterm when it is higher</label>
@@ -200,10 +214,11 @@ details.formula summary{cursor:pointer;color:var(--ink);font-weight:500}
     </div>
     <details class="formula"><summary>How the scores are calculated</summary>
       <p><strong>Exam Total:</strong> module question points earned, divided by points possible, times 100, plus extra credit. For example, 9, 7 and 8 is 24 out of 30, or 80.</p>
-      <p><strong>Extra credit:</strong> the Review Written Work percentage times the most points allowed. For example, 90 out of 100 gives 4.5 of 5 points. A blank or EX review adds 0.</p>
+      <p><strong>Extra credit (Scaled Score):</strong> the WeBWorK review score as a percentage, times the most points allowed. For example, 18 out of 20 in WeBWorK gives 4.5 of 5 points. If a review set is not in the totals file, the Scaled Score already in Canvas is used.</p>
+      <p>With the Review Written Work option, the points come from that Canvas score instead, and a blank score adds 0.</p>
       <p><strong>Final Exam Total:</strong> the same way, using the five final exam questions. For example, 40 out of 50 is 80, plus its extra credit.</p>
-      <p><strong>Replacement:</strong> once a student has a final and all three midterm totals, the lowest midterm total becomes the final exam score if the final is higher. The final's review extra credit is left out unless you check the box above. A lower final changes nothing. Raw scores are never changed, so the tool can be run again at any time.</p>
-      <p>A total is left untouched when any of its raw scores is blank, EX or not a number, or when the total itself is EX.</p>
+      <p><strong>Replacement:</strong> once a student has a final and all three midterm totals, the lowest midterm score is compared to the final, both before extra credit. If the final is higher, it replaces that midterm score, and the extra credit the student already earned on that midterm is still added. For example, a 70 with 3 points of extra credit becomes 88 + 3 = 91 when the final is 88. The final's own extra credit is left out unless you check the box above. A lower final changes nothing. Raw scores are never changed, so the tool can be run again at any time.</p>
+      <p>A total is left untouched when any of its raw scores is blank, EX or not a number, when the total itself is EX, or when there is no extra credit score to add. A student who skipped the review has a 0 in WeBWorK, which adds 0. Set the most extra credit points to 0 if an exam has no extra credit.</p>
     </details>
   </section>
 
@@ -211,7 +226,7 @@ details.formula summary{cursor:pointer;color:var(--ink);font-weight:500}
     <div class="legend" id="legend" hidden><div><span class="chip c-ok">84.50</span> Same as the score already in Canvas</div><div><span class="chip c-bk">84.50</span> New or changed score</div><div><span class="chip c-held">70 → 88</span> Lowest midterm replaced by the final</div><div><span class="chip c-blank">not entered</span> Canvas cell left as is</div></div></section>
 
   <section class="step"><h2>Download</h2>
-    <p class="hint">The import file keeps every row and column of your export. Only the Total columns change. In Canvas, open Grades, click Import, and review the changes before you confirm.</p>
+    <p class="hint">The import file keeps every row and column of your export. Only the Scaled Score and Total columns change. In Canvas, open Grades, click Import, and review the changes before you confirm.</p>
     <div class="actions"><button class="primary" id="dl" disabled>Download Canvas import file</button><button class="reset" type="button" id="rpt" disabled>Download report</button></div>
     <p class="hint" style="margin-top:12px">The report lists every total that was not entered and every midterm that was replaced. It is for your records, not for importing.</p></section>
 </main>
@@ -286,14 +301,77 @@ function parseCanvas(rows){
 }
 
 
+function parseTotals(rows){
+  const find=n=>rows.findIndex(r=>(r[0]||'').trim().toUpperCase()===n);
+  const iSet=find('SET NAME'), iVal=find('PROB VALUE'), iHdr=find('STUDENT ID'), iNum=find('PROB NUMBER');
+  if(iSet<0||iHdr<0) throw new Error('This is not a WeBWorK scoring file (no SET NAME or STUDENT ID row).');
+  const hdr=rows[iHdr], setRow=rows[iSet], numRow=iNum>=0?rows[iNum]:[];
+  let iLogin=hdr.findIndex(h=>/^login/i.test(h.trim())); if(iLogin<0) iLogin=0;
+  const iLast=hdr.findIndex(h=>/^last name/i.test(h.trim())), iFirst=hdr.findIndex(h=>/^first name/i.test(h.trim()));
+  const sets=new Map();
+  hdr.forEach((h,c)=>{
+    const name=(setRow[c]||'').trim(); if(!name) return;
+    const kind=h.trim().toLowerCase(), pn=(numRow[c]||'').trim().toLowerCase();
+    if(kind==='total'){
+      const s=sets.get(name)||{name}; const v=iVal>=0?parseFloat(rows[iVal][c]):NaN;
+      s.col=c; s.value=isFinite(v)?v:NaN; sets.set(name,s);
+    } else if(pn==='%score'&&name.toLowerCase()!=='summary'&&name!=='%score'){
+      const s=sets.get(name)||{name}; s.pctCol=c; sets.set(name,s);
+    }
+  });
+  const list=[...sets.values()].filter(s=>s.col!=null||s.pctCol!=null);
+  if(!list.length) throw new Error('No set totals were found. Load the file ending in totals.csv, not a per set scr.csv file.');
+  const students=new Map(), byName=new Map();
+  for(let r=iHdr+1;r<rows.length;r++){
+    const row=rows[r]; if(!row||!(row[iLogin]||'').trim()) continue;
+    const login=row[iLogin].trim().toLowerCase();
+    const full=iFirst>=0&&iLast>=0?row[iFirst]+' '+row[iLast]:'';
+    const st={login,row};
+    students.set(login,st);
+    if(full){const k=nameKey(full); byName.set(k,byName.has(k)?null:st);}
+  }
+  list.forEach(s=>{s.label=s.name.replace(/_/g,' ');s.nums=smallNums(s.name);});
+  return {sets:list,students,byName};
+}
+
+function fraction(set,row){
+  if(set.col!=null&&set.value>0){
+    const cell=(row[set.col]||'').trim(); const v=parseFloat(cell);
+    return cell!==''&&isFinite(v)?v/set.value:null;
+  }
+  if(set.pctCol!=null){
+    const cell=(row[set.pctCol]||'').trim(); const v=parseFloat(cell);
+    return cell!==''&&isFinite(v)?v/100:null;
+  }
+  return null;
+}
+function wwTotalText(set,row){
+  if(set.col!=null&&set.value>0){const v=(row[set.col]||'').trim(); return v===''?'':v+' of '+set.value;}
+  if(set.pctCol!=null){const v=(row[set.pctCol]||'').trim(); return v===''?'':v+'%';}
+  return '';
+}
+function linkStudents(canvas,ww){
+  const map=new Map(), byName=[];
+  canvas.students.forEach(s=>{
+    let w=s.login&&ww.students.get(s.login);
+    if(!w&&s.key){w=ww.byName.get(s.key)||null; if(w) byName.push(s.name);}
+    if(w) map.set(s.row,w);
+  });
+  return {map,byName};
+}
+
 const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
 function findColumns(canvas){
   const pick=re=>canvas.columns.filter(c=>re.test(c.low));
   const exams=[1,2,3].map(e=>({e,label:'Exam '+e,
     raw:pick(new RegExp('^(module \\d+ exam '+e+' question|exam '+e+' - module \\d+)$')),
-    review:pick(new RegExp('^exam '+e+' review written work$')), total:pick(new RegExp('^exam '+e+' total$'))}));
-  const final={e:'F',label:'Final Exam',raw:pick(/^final exam (modules? \d+.* question|mods \d+)$/),review:pick(/^final exam review written work$/),total:pick(/^final exam total$/)};
+    review:pick(new RegExp('^exam '+e+' review written work$')), scaled:pick(new RegExp('^exam '+e+' review scaled score$')), total:pick(new RegExp('^exam '+e+' total$'))}));
+  const final={e:'F',label:'Final Exam',raw:pick(/^final exam (modules? \d+.* question|mods \d+)$/),review:pick(/^final exam review written work$/),scaled:pick(/^final exam review scaled score$/),total:pick(/^final exam total$/)};
   return {exams,final};
+}
+function guessSet(x,ww){
+  const t=ww.sets.filter(z=>/review/i.test(z.name)&&(x.e==='F'?/final/i.test(z.name):!/final/i.test(z.name)&&z.nums.includes(String(x.e))));
+  return t.length===1?t[0].name:'';
 }
 function columnProblems(cols){
   const out=[];
@@ -302,10 +380,11 @@ function columnProblems(cols){
     if(x.raw.length!==need) out.push(x.label+': expected '+name+', found '+x.raw.length+' matching column(s).');
     if(x.total.length!==1) out.push(x.label+': expected one '+x.label+' Total column, found '+x.total.length+'.');
     if(x.review.length>1) out.push(x.label+': found more than one Review Written Work column.');
+    if(x.scaled.length!==1) out.push(x.label+': expected one '+x.label+' Review Scaled Score column, found '+x.scaled.length+'.');
   });
   return out;
 }
-const usable=x=>x.raw.length===(x.e==='F'?5:3)&&x.total.length===1&&x.review.length<2;
+const usable=x=>x.raw.length===(x.e==='F'?5:3)&&x.total.length===1&&x.review.length<2&&x.scaled.length===1;
 function computeAll(canvas,cols,opts){
   const out=new Map();
   const cell=(s,c)=>((canvas.rows[s.row]||[])[c.index]||'').trim();
@@ -321,14 +400,30 @@ function computeAll(canvas,cols,opts){
         else got+=n; max+=poss(c,10);}
       if(/^ex$/i.test(now)) why='The total is excused (EX)';
       if(why) return {why,now};
-      let ec=0; if(x.review[0]){const t=cell(s,x.review[0]),n=numOrNull(t); if(!/^ex$/i.test(t)&&n!=null){ if(!isFinite(n)||n<0) return {why:'The Review Written Work score is not valid',now}; ec=Math.min(n/poss(x.review[0],100),1)*opts.ec; }}
-      const base=got/max*100; return {base:r2(base),ec:r2(ec),score:r2(base+ec),now};
+      let ec=0, sc=cell(s,x.scaled[0]); const scEx=/^ex$/i.test(sc);
+      if(opts.ec>0&&!scEx){
+        if(opts.source==='written'){
+          const t=x.review[0]?cell(s,x.review[0]):'',n=numOrNull(t);
+          if(!/^ex$/i.test(t)&&n!=null){ if(!isFinite(n)||n<0) return {why:'The Review Written Work score is not valid',now}; ec=Math.min(n/poss(x.review[0],100),1)*opts.ec; }
+        } else {
+          const set=opts.ww&&opts.sets[x.e]?opts.ww.sets.find(z=>z.name===opts.sets[x.e]):null, n=numOrNull(sc);
+          if(set){ const w=opts.link.map.get(s.row), f=w?fraction(set,w.row):null;
+            if(!w) return {why:'No WeBWorK record for login '+(s.login||'(blank)'),now};
+            if(f==null) return {why:'No WeBWorK total for '+set.label,now};
+            ec=Math.max(0,Math.min(f,1))*opts.ec;
+          } else if(n!=null&&isFinite(n)&&n>=0) ec=n;
+          else return {why:'No extra credit score yet: add a totals file with the '+x.label+' review set',now};
+        }
+      }
+      ec=r2(ec);
+      const base=got/max*100; return {base:r2(base),ec,writeEc:opts.ec>0&&!scEx,score:r2(base+ec),now};
     };
     const ex=cols.exams.map(one), fin=one(cols.final); let note='';
     if(opts.replace&&fin.score!=null){
       if(ex.every(x=>x.score!=null)){
-        const f=opts.replaceEc?fin.score:fin.base; let k=0; ex.forEach((x,i)=>{if(x.score<ex[k].score)k=i;});
-        if(f>ex[k].score){ex[k].from=ex[k].score;ex[k].score=f;}
+        const f=opts.replaceEc?fin.score:fin.base; let k=0; ex.forEach((x,i)=>{if(x.base<ex[k].base)k=i;});
+        /* replace the exam score only; extra credit already earned on that midterm stays */
+        if(f>ex[k].base){ex[k].from=ex[k].score;ex[k].base=f;ex[k].score=r2(f+ex[k].ec);}
       } else note='Replacement not applied: a midterm total is missing';
     }
     const all=[...ex,fin]; all.forEach(x=>{if(x.score!=null){const n=parseFloat(x.now);x.changed=!(isFinite(n)&&Math.abs(n-x.score)<0.005);}});
@@ -338,7 +433,7 @@ function computeAll(canvas,cols,opts){
 }
 function buildOutput(canvas,cols,res){
   const rows=canvas.rows.map(r=>r.slice()), xs=[...cols.exams,cols.final];
-  res.forEach((r,i)=>r.cells.forEach((c,k)=>{if(c.score==null)return;const j=xs[k].total[0].index;while(rows[i].length<=j)rows[i].push('');rows[i][j]=fmt(c.score);}));
+  res.forEach((r,i)=>r.cells.forEach((c,k)=>{if(c.score==null)return;const put=(col,v)=>{while(rows[i].length<=col.index)rows[i].push('');rows[i][col.index]=fmt(v);};put(xs[k].total[0],c.score);if(c.writeEc)put(xs[k].scaled[0],c.ec);}));
   return toCSV(rows);
 }
 function buildReport(canvas,cols,res){
@@ -351,29 +446,39 @@ function buildReport(canvas,cols,res){
 }
 /* ===== end core logic ===== */
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let canvas=null,cols=null,res=null,fname='';
-const EMPTY=['cols','Add a gradebook export to see the columns.','preview','Totals appear here once a file is added.'];
-function clearAll(){canvas=cols=res=null;$('file').value='';$('st').textContent='';$('st').className='status';$('drop').classList.remove('done');$(EMPTY[0]).innerHTML='<p class="empty">'+EMPTY[1]+'</p>';$(EMPTY[2]).innerHTML='<p class="empty">'+EMPTY[3]+'</p>';$('legend').hidden=true;$('dl').disabled=$('rpt').disabled=true;}
-async function loadFile(f){ if(!f) return; clearAll();
-  try{ canvas=parseCanvas(parseCSV(await f.text())); if(!canvas.students.length) throw new Error('No students were found in this file.'); fname=f.name; cols=findColumns(canvas); $('st').textContent=f.name+': '+canvas.students.length+' students'; $('drop').classList.add('done'); render(); }
-  catch(e){ clearAll(); $('st').textContent=e.message; $('st').className='status err'; } }
+let canvas=null,cols=null,res=null,fname='',ww=null,sets={};
+const source=()=>document.querySelector('input[name=src]:checked').value;
+function clearCanvas(){canvas=cols=res=null;$('file').value='';$('st').textContent='';$('st').className='status';$('drop').classList.remove('done');$('cols').innerHTML='<p class="empty">Add a gradebook export to see the columns.</p>';$('preview').innerHTML='<p class="empty">Totals appear here once a file is added.</p>';$('legend').hidden=true;$('dl').disabled=$('rpt').disabled=true;}
+function clearWW(){ww=null;sets={};$('fileWW').value='';$('stWW').textContent='';$('stWW').className='status';$('dropWW').classList.remove('done');}
+async function loadFile(f,box){ if(!f) return; const st=box==='ww'?'stWW':'st';
+  try{ const rows=parseCSV(await f.text());
+    if(rows.some(r=>(r[0]||'').trim().toUpperCase()==='SET NAME')){ const w=parseTotals(rows); clearWW(); ww=w; $('stWW').textContent=f.name+': '+w.sets.map(z=>z.label).join(', '); $('dropWW').classList.add('done'); }
+    else { const c=parseCanvas(rows); if(!c.students.length) throw new Error('No students were found in this file.'); clearCanvas(); canvas=c; fname=f.name; cols=findColumns(c); $('st').textContent=f.name+': '+c.students.length+' students'; $('drop').classList.add('done'); }
+    if(ww&&cols){ sets={}; [...cols.exams,cols.final].forEach(x=>{sets[x.e]=guessSet(x,ww);}); }
+    render(); }
+  catch(e){ $(st).textContent=e.message; $(st).className='status err'; } }
 function render(){ if(!canvas) return;
   const xs=[...cols.exams,cols.final], bad=columnProblems(cols), h=c=>esc(c.header.replace(/\s*\(\d+\)$/,''));
-  $('cols').innerHTML='<div class="tablewrap"><table><thead><tr><th scope="col">Exam</th><th scope="col">Raw scores</th><th scope="col">Extra credit</th><th scope="col">Total to fill</th></tr></thead><tbody>'+xs.map(x=>`<tr><th scope="row">${x.label}</th><td>${x.raw.map(h).join('<br>')||'none found'}</td><td>${x.review.map(h).join('<br>')||'none found'}</td><td>${x.total.map(h).join('<br>')||'none found'}</td></tr>`).join('')+'</tbody></table></div>'+(bad.length?'<div class="issues">These exams are skipped until the columns are fixed in Canvas:<ul>'+bad.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></div>':'');
-  const ec=parseFloat($('ec').value); res=computeAll(canvas,cols,{ec:isFinite(ec)&&ec>=0?ec:0,replace:$('rep').checked,replaceEc:$('repEc').checked});
+  $('cols').innerHTML='<div class="tablewrap"><table><thead><tr><th scope="col">Exam</th><th scope="col">Raw scores</th><th scope="col">Extra credit from</th><th scope="col">Total to fill</th></tr></thead><tbody>'+xs.map(x=>`<tr><th scope="row">${x.label}</th><td>${x.raw.map(h).join('<br>')||'none found'}</td><td>${source()==='written'?(x.review.map(h).join('<br>')||'none found'):ww?`<select data-set="${x.e}" aria-label="${x.label} WeBWorK review set"><option value="">Use Scaled Score already in Canvas</option>${ww.sets.map(z=>`<option value="${esc(z.name)}"${sets[x.e]===z.name?' selected':''}>${esc(z.label)}</option>`).join('')}</select>`:'Scaled Score already in Canvas'}</td><td>${x.total.map(h).join('<br>')||'none found'}</td></tr>`).join('')+'</tbody></table></div>'+(bad.length?'<div class="issues">These exams are skipped until the columns are fixed in Canvas:<ul>'+bad.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></div>':'');
+  const ec=parseFloat($('ec').value); res=computeAll(canvas,cols,{ec:isFinite(ec)&&ec>=0?ec:0,replace:$('rep').checked,replaceEc:$('repEc').checked,source:source(),ww,sets,link:ww?linkStudents(canvas,ww):null});
   $('repEc').disabled=!$('rep').checked;
   let filled=0,swapped=0;
   const td=c=>{ if(c.skip) return '<td class="c-none">no column</td>'; if(c.why) return `<td class="c-blank" title="${esc(c.why)}">not entered</td>`; filled++;
-    if(c.from!=null){swapped++;return `<td class="num c c-held">${fmt(c.from)} → ${fmt(c.score)}</td>`;}
-    return `<td class="num c ${c.changed?'c-bk':'c-ok'}" title="${fmt(c.base)} + ${fmt(c.ec)} extra credit">${fmt(c.score)}</td>`; };
+    if(c.from!=null){swapped++;return `<td class="num c c-held" style="text-align:right">${fmt(c.from)} → ${fmt(c.score)}<br><small style="font-weight:400">${fmt(c.base)} + ${fmt(c.ec)}</small></td>`;}
+    return `<td class="num c ${c.changed?'c-bk':'c-ok'}">${fmt(c.score)}<br><small style="font-weight:400">${fmt(c.base)} + ${fmt(c.ec)}</small></td>`; };
   const body=canvas.students.map(s=>`<tr><td class="name">${esc(s.name)}</td>${res.get(s.row).cells.map(td).join('')}</tr>`).join('');
-  $('preview').innerHTML=`<p class="hint">${filled} totals ready, ${swapped} midterms replaced by the final.</p><div class="tablewrap preview"><table><thead><tr><th scope="col">Student</th>${xs.map(x=>`<th scope="col">${x.label} Total</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+  $('preview').innerHTML=`<p class="hint">${filled} totals ready, ${swapped} midterms replaced by the final. The small numbers are the exam score plus extra credit.${ww?linkStudents(canvas,ww).byName.length?' Matched by name, please confirm: '+esc(linkStudents(canvas,ww).byName.join('; '))+'.':'':''}</p><div class="tablewrap preview"><table><thead><tr><th scope="col">Student</th>${xs.map(x=>`<th scope="col">${x.label} Total</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
   $('legend').hidden=false; $('dl').disabled=!filled; $('rpt').disabled=false; }
 function saveFile(n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
-$('file').addEventListener('change',e=>loadFile(e.target.files[0]));
-['dragover','dragenter'].forEach(v=>$('drop').addEventListener(v,()=>$('drop').classList.add('hover')));['dragleave','drop'].forEach(v=>$('drop').addEventListener(v,()=>$('drop').classList.remove('hover')));
+[['file','drop','canvas'],['fileWW','dropWW','ww']].forEach(([i,d,b])=>{
+  $(i).addEventListener('change',e=>{const f=e.target.files[0];loadFile(f,b);});
+  ['dragover','dragenter'].forEach(v=>$(d).addEventListener(v,()=>$(d).classList.add('hover')));['dragleave','drop'].forEach(v=>$(d).addEventListener(v,()=>$(d).classList.remove('hover')));
+});
+$('cols').addEventListener('change',e=>{const k=e.target.dataset.set;if(k){sets[k]=e.target.value;render();}});
+document.querySelectorAll('input[name=src]').forEach(x=>x.addEventListener('change',render));
+$('btnNext').addEventListener('click',clearCanvas);
 ['ec','rep','repEc'].forEach(i=>$(i).addEventListener('input',render));
-$('btnReset').addEventListener('click',clearAll);
+$('btnReset').addEventListener('click',()=>{clearCanvas();clearWW();});
 $('dl').addEventListener('click',()=>saveFile(fname.replace(/\.csv$/i,'')+'_module_exam_filled.csv',buildOutput(canvas,cols,res)));
 $('rpt').addEventListener('click',()=>saveFile(fname.replace(/\.csv$/i,'')+'_module_exam_report.csv',buildReport(canvas,cols,res)));
 </script>

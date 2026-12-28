@@ -15,10 +15,11 @@ The landing page (`index.html`) is organized by course. MAT 1093 uses Unit Exam 
   2. **Final Exam Total** = Final Exam Written + Practice Problems + Evaluations (85 + 10 + 7 = 102).
   3. **Test Replacement** = Final Exam Written + Practice Problems, without extra credit (85 + 10 = 95).
 
-* **Module Exam** (`module-exam.html`), for MAT 1053, needs only the Canvas export and fills:
-  1. **Exam 1, 2 and 3 Total** = module question points earned ÷ points possible × 100, then + review written work extra credit, up to 5 (24 of 30 = 80, then + 4.5 = 84.5).
-  2. **Final Exam Total** = the five final exam questions, calculated the same way (40 of 50 = 80), + review written work extra credit.
-  3. **Replacement:** the lowest midterm total becomes the final exam score, without its extra credit, when that is higher. A checkbox includes the extra credit. Do not add a drop lowest rule in Canvas.
+* **Module Exam** (`module-exam.html`), for MAT 1053, fills:
+  1. **Review Scaled Score**, extra credit on a 5 point scale from the WeBWorK review set (18 of 20 in WeBWorK becomes 4.5). A review set missing from the totals file uses the Scaled Score already in Canvas. An option uses the Review Written Work score in Canvas instead.
+  2. **Exam 1, 2 and 3 Total** = module question points earned ÷ points possible × 100, then + Scaled Score (24 of 30 = 80, then + 4.5 = 84.5).
+  3. **Final Exam Total** = the five final exam questions, calculated the same way (40 of 50 = 80), + Scaled Score.
+  4. **Replacement:** the lowest midterm score becomes the final exam score when the final is higher, comparing both before extra credit. Extra credit already earned on that midterm is kept (70 + 3 becomes 88 + 3 = 91). A checkbox adds the final's own extra credit. Do not add a drop lowest rule in Canvas.
 
 ## Privacy
 
